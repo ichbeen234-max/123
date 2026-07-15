@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>모둠 뽑기</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Pretendard", "맑은 고딕", sans-serif;
+    background: #f4f6fb;
+    color: #1f2937;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  h1 { font-size: 32px; margin-bottom: 8px; }
+  .desc { color: #6b7280; margin-bottom: 24px; }
+
+  .settings {
+    width: 100%;
+    max-width: 640px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  .settings label { display: block; font-weight: 600; margin-bottom: 8px; }
+  textarea {
+    width: 100%;
+    height: 120px;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 15px;
+    resize: vertical;
+  }
+  .row { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+  .row input {
+    width: 90px;
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 15px;
+    text-align: center;
+  }
+
+  .draw-btn {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    font-size: 28px;
+    font-weight: 700;
+    padding: 24px 64px;
+    cursor: pointer;
+    transition: transform 0.08s, background 0.2s;
+    margin-bottom: 28px;
+  }
+  .draw-btn:hover { background: #1d4ed8; }
+  .draw-btn:active { transform: scale(0.97); }
+
+  .result {
+    width: 100%;
+    max-width: 800px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .group-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .group-card h2 {
+    font-size: 18px;
+    color: #2563eb;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #eff2f7;
+    padding-bottom: 8px;
+  }
+  .group-card ul { list-style: none; }
+  .group-card li {
+    padding: 6px 0;
+    font-size: 16px;
+  }
+  .empty {
+    color: #9ca3af;
+    text-align: center;
+    padding: 40px;
+  }
+</style>
+</head>
+<body>
+  <h1>모둠 뽑기</h1>
+  <p class="desc">이름을 입력하고 버튼을 누르면 무작위로 모둠을 나눠 줍니다.</p>
+
+  <div class="settings">
+    <label for="names">참가자 이름 (줄바꿈 또는 쉼표로 구분)</label>
+    <textarea id="names" placeholder="김철수&#10;이영희&#10;박민수&#10;..."></textarea>
+    <div class="row">
+      <label for="groupCount" style="margin:0;">모둠 개수</label>
+      <input type="number" id="groupCount" value="4" min="1">
+    </div>
+  </div>
+
+  <button class="draw-btn" onclick="drawGroups()">모둠 나누기</button>
+
+  <div class="result" id="result">
+    <p class="empty">아직 결과가 없습니다.</p>
+  </div>
+
+<script>
+  function drawGroups() {
+    const raw = document.getElementById("names").value;
+    const count = parseInt(document.getElementById("groupCount").value, 10);
+    const result = document.getElementById("result");
+
+    // 이름 목록 정리 (줄바꿈/쉼표로 분리, 빈 값 제거)
+    let names = raw.split(/[\n,]+/).map(n => n.trim()).filter(n => n.length > 0);
+
+    if (names.length === 0) {
+      result.innerHTML = '<p class="empty">이름을 먼저 입력해 주세요.</p>';
+      return;
+    }
+    if (!count || count < 1) {
+      result.innerHTML = '<p class="empty">모둠 개수를 올바르게 입력해 주세요.</p>';
+      return;
+    }
+
+    // 무작위 섞기 (Fisher-Yates)
+    for (let i = names.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [names[i], names[j]] = [names[j], names[i]];
+    }
+
+    // 모둠에 순서대로 배분
+    const groups = Array.from({ length: count }, () => []);
+    names.forEach((name, idx) => {
+      groups[idx % count].push(name);
+    });
+
+    // 화면에 표시
+    result.innerHTML = "";
+    groups.forEach((members, i) => {
+      const card = document.createElement("div");
+      card.className = "group-card";
+      const list = members.map(m => `<li>${m}</li>`).join("");
+      card.innerHTML = `<h2>${i + 1}모둠 (${members.length}명)</h2><ul>${list}</ul>`;
+      result.appendChild(card);
+    });
+  }
+</script>
+</body>
+</html>
