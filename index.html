@@ -3,225 +3,331 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>모둠 뽑기</title>
+<title>지구를 지키는 퀴즈</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: "Pretendard", "맑은 고딕", sans-serif;
-    background: #fffbe7;
-    background-image: radial-gradient(#ffe0f0 2px, transparent 2px),
-                      radial-gradient(#d8f3ff 2px, transparent 2px);
-    background-size: 40px 40px;
-    background-position: 0 0, 20px 20px;
-    color: #333;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 28px 20px 60px;
+  :root{
+    --green:#2ecc71; --green-d:#27ae60;
+    --red:#e74c3c; --red-d:#c0392b;
+    --blue:#3498db; --sky:#eaf6ff;
+    --yellow:#f1c40f; --ink:#22313f;
   }
-  h1 {
-    font-size: 44px;
-    color: #ff5da2;
-    text-shadow: 2px 2px 0 #fff, 4px 4px 0 #ffd1e6;
-    margin-bottom: 6px;
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:linear-gradient(160deg,#a8e063,#56ccf2);
+    color:var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    padding:16px; min-height:100vh;
   }
-  .desc { font-size: 18px; color: #7a7a7a; margin-bottom: 22px; }
-
-  .settings {
-    width: 100%;
-    max-width: 640px;
-    background: #ffffff;
-    border: 3px solid #ffd1e6;
-    border-radius: 20px;
-    padding: 22px;
-    margin-bottom: 22px;
-    box-shadow: 0 6px 0 #ffe0f0;
+  .card{
+    width:100%; max-width:900px;
+    background:#ffffff; border-radius:28px;
+    padding:28px 28px 34px;
+    box-shadow:0 18px 40px rgba(0,0,0,.18);
   }
-  .settings label { display: block; font-size: 18px; font-weight: 800; margin-bottom: 8px; color: #555; }
-  textarea {
-    width: 100%;
-    height: 150px;
-    padding: 14px;
-    border: 2px solid #ffd1e6;
-    border-radius: 14px;
-    font-size: 18px;
-    line-height: 1.6;
-    resize: vertical;
+  /* 상단 바 */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:16px; flex-wrap:wrap; margin-bottom:18px;
   }
-  .row { display: flex; align-items: center; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
-  .row label { margin: 0; }
-  .row input {
-    width: 100px;
-    padding: 12px;
-    border: 2px solid #ffd1e6;
-    border-radius: 14px;
-    font-size: 22px;
-    font-weight: 800;
-    text-align: center;
-    color: #ff5da2;
+  .title{font-size:clamp(26px,4vw,42px); font-weight:900; color:var(--green-d);}
+  .title span{color:var(--blue);}
+  .score{
+    font-size:clamp(22px,3.2vw,34px); font-weight:900;
+    background:var(--yellow); color:#7a5c00;
+    padding:10px 22px; border-radius:999px; white-space:nowrap;
   }
-  .hint { font-size: 16px; color: #999; }
-
-  .draw-btn {
-    background: #ff5da2;
-    color: #fff;
-    border: none;
-    border-radius: 24px;
-    font-size: 32px;
-    font-weight: 900;
-    padding: 22px 70px;
-    cursor: pointer;
-    transition: transform 0.08s;
-    box-shadow: 0 6px 0 #e63e8a;
-    margin-bottom: 30px;
+  /* 진행바 */
+  .progress-wrap{margin-bottom:8px;}
+  .progress-top{
+    display:flex; justify-content:space-between;
+    font-size:clamp(18px,2.6vw,26px); font-weight:800; margin-bottom:8px;
   }
-  .draw-btn:hover { background: #ff74b1; }
-  .draw-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #e63e8a; }
-
-  .result {
-    width: 100%;
-    max-width: 900px;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 20px;
+  .bar{background:#e6eef5; border-radius:999px; height:22px; overflow:hidden;}
+  .bar-fill{
+    height:100%; width:0%;
+    background:linear-gradient(90deg,var(--green),var(--blue));
+    border-radius:999px; transition:width .4s ease;
   }
-  .group-card {
-    border-radius: 22px;
-    padding: 20px;
-    border: 4px solid rgba(255,255,255,0.7);
-    box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+  /* 문제 영역 */
+  .quiz{margin-top:26px;}
+  .q-text{
+    font-size:clamp(24px,3.8vw,40px); font-weight:900;
+    line-height:1.35; text-align:center;
+    min-height:2.4em; display:flex; align-items:center; justify-content:center;
+    margin-bottom:24px;
   }
-  .group-card .title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 26px;
-    font-weight: 900;
-    color: #fff;
-    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
-    margin-bottom: 14px;
+  .options{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media (max-width:620px){ .options{grid-template-columns:1fr;} }
+  .opt{
+    border:4px solid #dfe7ee; background:var(--sky);
+    border-radius:20px; padding:22px 18px;
+    font-size:clamp(20px,3vw,30px); font-weight:800; color:var(--ink);
+    cursor:pointer; text-align:left; transition:transform .1s, background .15s, border-color .15s;
+    display:flex; align-items:center; gap:14px;
   }
-  .group-card .emoji { font-size: 40px; }
-  .group-card ul {
-    list-style: none;
-    background: rgba(255,255,255,0.85);
-    border-radius: 14px;
-    padding: 12px 16px;
+  .opt:hover:not(:disabled){transform:translateY(-3px); border-color:var(--blue);}
+  .opt:disabled{cursor:default;}
+  .opt .num{
+    flex:0 0 auto; width:44px; height:44px; border-radius:50%;
+    background:var(--blue); color:#fff; font-weight:900;
+    display:flex; align-items:center; justify-content:center; font-size:24px;
   }
-  .group-card li {
-    font-size: 22px;
-    font-weight: 700;
-    color: #444;
-    padding: 7px 0;
-    border-bottom: 2px dashed rgba(0,0,0,0.08);
+  .opt.correct{background:var(--green); border-color:var(--green-d); color:#fff;}
+  .opt.correct .num{background:#fff; color:var(--green-d);}
+  .opt.wrong{background:var(--red); border-color:var(--red-d); color:#fff;}
+  .opt.wrong .num{background:#fff; color:var(--red-d);}
+  /* 피드백 */
+  .feedback{
+    margin-top:22px; text-align:center; min-height:2em;
+    font-size:clamp(20px,3vw,30px); font-weight:900;
   }
-  .group-card li:last-child { border-bottom: none; }
-  .empty {
-    grid-column: 1 / -1;
-    color: #bbb;
-    font-size: 20px;
-    text-align: center;
-    padding: 40px;
+  .feedback.good{color:var(--green-d);}
+  .feedback.bad{color:var(--red-d);}
+  .next-btn, .again-btn{
+    display:none; margin:24px auto 0;
+    font-size:clamp(20px,3vw,30px); font-weight:900; color:#fff;
+    background:var(--blue); border:none; border-radius:999px;
+    padding:16px 44px; cursor:pointer; box-shadow:0 8px 0 #2477b0;
   }
+  .next-btn:active, .again-btn:active{transform:translateY(4px); box-shadow:0 4px 0 #2477b0;}
+  /* 결과 화면 */
+  .result{text-align:center; display:none;}
+  .result .emoji{font-size:clamp(70px,12vw,120px); line-height:1;}
+  .result .r-title{font-size:clamp(30px,5vw,50px); font-weight:900; margin:10px 0; color:var(--green-d);}
+  .result .r-score{font-size:clamp(26px,4vw,40px); font-weight:900; margin-bottom:6px;}
+  .result .r-msg{font-size:clamp(20px,3vw,28px); font-weight:700; color:#555; margin-bottom:26px;}
+  .again-btn{display:inline-block; background:var(--green); box-shadow:0 8px 0 var(--green-d);}
+  .again-btn:active{box-shadow:0 4px 0 var(--green-d);}
 </style>
 </head>
 <body>
-  <h1>🎲 모둠 뽑기 🎲</h1>
-  <p class="desc">이름을 확인하고 버튼을 누르면 신나게 모둠을 나눠 줘요!</p>
+<div class="card">
 
-  <div class="settings">
-    <label for="names">학생 이름 (줄바꿈 또는 쉼표로 구분)</label>
-    <textarea id="names">김하늘
-이바다
-박소리
-최햇살
-정구름
-한별
-오다솜
-유나래</textarea>
+  <!-- 상단: 제목 + 점수 -->
+  <div class="topbar">
+    <div class="title">🌏 지구를 지키는 <span>퀴즈</span></div>
+    <div class="score" id="scoreBox">점수 0</div>
+  </div>
 
-    <div class="row">
-      <label for="groupCount">몇 개 모둠으로 나눌까요?</label>
-      <input type="number" id="groupCount" value="2" min="1">
-      <span class="hint">개</span>
+  <!-- 진행바 -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-top">
+      <span id="progressText">1 / 5</span>
+      <span id="progressPercent">0%</span>
     </div>
+    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
   </div>
 
-  <button class="draw-btn" onclick="drawGroups()">모둠 나누기</button>
-
-  <div class="result" id="result">
-    <p class="empty">아직 결과가 없어요. 버튼을 눌러 주세요!</p>
+  <!-- 퀴즈 영역 -->
+  <div class="quiz" id="quizArea">
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn">다음 문제 ▶</button>
   </div>
+
+  <!-- 결과 화면 -->
+  <div class="result" id="resultArea">
+    <div class="emoji" id="resultEmoji">🎉</div>
+    <div class="r-title">퀴즈 끝!</div>
+    <div class="r-score" id="resultScore"></div>
+    <div class="r-msg" id="resultMsg"></div>
+    <button class="again-btn" id="againBtn">🔄 다시하기</button>
+  </div>
+
+</div>
 
 <script>
-  // 모둠마다 쓸 동물 이모지와 이름
-  const ANIMALS = [
-    { emoji: "🦁", name: "사자" },
-    { emoji: "🐯", name: "호랑이" },
-    { emoji: "🐻", name: "곰" },
-    { emoji: "🐰", name: "토끼" },
-    { emoji: "🐼", name: "판다" },
-    { emoji: "🐨", name: "코알라" },
-    { emoji: "🦊", name: "여우" },
-    { emoji: "🐸", name: "개구리" },
-    { emoji: "🐷", name: "돼지" },
-    { emoji: "🐵", name: "원숭이" }
-  ];
+/* =========================================================================
+   선생님을 위한 안내 ✏️
+   아래 QUESTIONS 배열만 고치면 문제를 바꿀 수 있습니다.
 
-  // 모둠마다 쓸 배경 색깔
-  const COLORS = [
-    "#ff8a80", "#ffb74d", "#ffd54f", "#aed581", "#4dd0e1",
-    "#64b5f6", "#9575cd", "#f06292", "#4db6ac", "#ba68c8"
-  ];
+   형식(문제 하나 = { } 하나):
+   {
+     q:      "화면에 나올 문제 글",
+     options:["1번보기", "2번보기", "3번보기", "4번보기"],   // 반드시 4개
+     answer: 0,                                              // 정답 번호(0=1번, 1=2번, 2=3번, 3=4번)
+     feedback:"정답을 눌렀을 때 보여줄 짧은 설명"
+   }
 
-  function drawGroups() {
-    const raw = document.getElementById("names").value;
-    const count = parseInt(document.getElementById("groupCount").value, 10);
-    const result = document.getElementById("result");
+   ※ answer 는 0부터 셉니다. (첫 번째 보기가 정답이면 0)
+   ※ 문제 개수는 몇 개든 자유롭게 늘리거나 줄일 수 있습니다.
+   ========================================================================= */
 
-    // 이름 목록 정리 (줄바꿈/쉼표로 분리, 빈 값 제거)
-    let names = raw.split(/[\n,]+/).map(n => n.trim()).filter(n => n.length > 0);
-
-    if (names.length === 0) {
-      result.innerHTML = '<p class="empty">이름을 먼저 입력해 주세요!</p>';
-      return;
-    }
-    if (!count || count < 1) {
-      result.innerHTML = '<p class="empty">모둠 개수를 올바르게 입력해 주세요!</p>';
-      return;
-    }
-
-    // 무작위 섞기 (Fisher-Yates)
-    for (let i = names.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [names[i], names[j]] = [names[j], names[i]];
-    }
-
-    // 한 명씩 돌아가며 배분 → 1명 차이 이내로 골고루
-    const groups = Array.from({ length: count }, () => []);
-    names.forEach((name, idx) => {
-      groups[idx % count].push(name);
-    });
-
-    // 색깔 카드 + 동물 이모지로 표시
-    result.innerHTML = "";
-    groups.forEach((members, i) => {
-      const color = COLORS[i % COLORS.length];
-      const animal = ANIMALS[i % ANIMALS.length];
-
-      const card = document.createElement("div");
-      card.className = "group-card";
-      card.style.background = color;
-
-      const list = members.map(m => `<li>${m}</li>`).join("");
-      card.innerHTML =
-        `<div class="title"><span class="emoji">${animal.emoji}</span>` +
-        `${i + 1}모둠 ${animal.name}팀 (${members.length}명)</div>` +
-        `<ul>${list}</ul>`;
-      result.appendChild(card);
-    });
+const QUESTIONS = [
+  {
+    q: "지구 온난화를 줄이기 위해 우리가 학교에서 할 수 있는 일은 무엇일까요?",
+    options: [
+      "빈 교실의 전등을 끄기",
+      "쓰레기를 아무 데나 버리기",
+      "물을 계속 틀어 놓기",
+      "종이를 낭비하기"
+    ],
+    answer: 0,
+    feedback: "안 쓰는 전등을 끄면 전기를 아껴 온실가스를 줄일 수 있어요!"
+  },
+  {
+    q: "가까운 거리를 이동할 때 지구를 위해 가장 좋은 방법은?",
+    options: [
+      "자동차를 타기",
+      "걷거나 자전거 타기",
+      "오토바이를 타기",
+      "택시를 부르기"
+    ],
+    answer: 1,
+    feedback: "걷기와 자전거는 매연이 없어서 지구를 깨끗하게 해요!"
+  },
+  {
+    q: "물건을 살 때 쓰레기를 줄일 수 있는 좋은 습관은?",
+    options: [
+      "비닐봉지 많이 받기",
+      "일회용품 자주 쓰기",
+      "장바구니(에코백) 사용하기",
+      "포장을 여러 겹 하기"
+    ],
+    answer: 2,
+    feedback: "장바구니를 쓰면 비닐 쓰레기를 크게 줄일 수 있어요!"
+  },
+  {
+    q: "집에서 분리배출을 잘 하면 어떤 점이 좋을까요?",
+    options: [
+      "쓰레기가 더 늘어난다",
+      "전기가 더 많이 든다",
+      "재활용이 되어 자원을 아낀다",
+      "아무 변화가 없다"
+    ],
+    answer: 2,
+    feedback: "잘 분리하면 다시 쓸 수 있어 자원과 에너지를 아껴요!"
+  },
+  {
+    q: "여름철 에너지를 아끼며 시원하게 지내는 방법은?",
+    options: [
+      "에어컨을 아주 세게 오래 켜기",
+      "적정 온도로 맞추고 선풍기 함께 쓰기",
+      "창문 열고 에어컨 켜기",
+      "냉장고 문을 열어 두기"
+    ],
+    answer: 1,
+    feedback: "적정 온도(26도쯤)와 선풍기를 함께 쓰면 전기를 아껴요!"
   }
+];
+
+/* ===================== 아래는 게임 작동 코드입니다 ===================== */
+
+const qText = document.getElementById('qText');
+const optionsBox = document.getElementById('options');
+const feedback = document.getElementById('feedback');
+const nextBtn = document.getElementById('nextBtn');
+const scoreBox = document.getElementById('scoreBox');
+const progressText = document.getElementById('progressText');
+const progressPercent = document.getElementById('progressPercent');
+const barFill = document.getElementById('barFill');
+const quizArea = document.getElementById('quizArea');
+const resultArea = document.getElementById('resultArea');
+const progressWrap = document.getElementById('progressWrap');
+const topScore = scoreBox;
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function renderQuestion(){
+  answered = false;
+  const item = QUESTIONS[current];
+
+  // 진행바 갱신
+  progressText.textContent = (current + 1) + " / " + QUESTIONS.length;
+  const percent = Math.round((current) / QUESTIONS.length * 100);
+  barFill.style.width = percent + "%";
+  progressPercent.textContent = percent + "%";
+  scoreBox.textContent = "점수 " + score;
+
+  // 문제 표시
+  qText.textContent = item.q;
+  feedback.textContent = "";
+  feedback.className = "feedback";
+  nextBtn.style.display = "none";
+
+  // 보기 표시
+  optionsBox.innerHTML = "";
+  item.options.forEach((text, i) => {
+    const btn = document.createElement('button');
+    btn.className = "opt";
+    btn.innerHTML = '<span class="num">' + (i+1) + '</span><span>' + text + '</span>';
+    btn.onclick = () => selectOption(i, btn);
+    optionsBox.appendChild(btn);
+  });
+}
+
+function selectOption(index, btn){
+  if(answered) return;
+  answered = true;
+  const item = QUESTIONS[current];
+  const allBtns = optionsBox.querySelectorAll('.opt');
+  allBtns.forEach(b => b.disabled = true);
+
+  if(index === item.answer){
+    btn.classList.add('correct');
+    score++;
+    scoreBox.textContent = "점수 " + score;
+    feedback.textContent = "⭕ 정답이에요! " + item.feedback;
+    feedback.className = "feedback good";
+  } else {
+    btn.classList.add('wrong');
+    allBtns[item.answer].classList.add('correct');
+    feedback.textContent = "❌ 아쉬워요. " + item.feedback;
+    feedback.className = "feedback bad";
+  }
+
+  // 진행바를 푼 만큼 채우기
+  const percent = Math.round((current + 1) / QUESTIONS.length * 100);
+  barFill.style.width = percent + "%";
+  progressPercent.textContent = percent + "%";
+
+  nextBtn.textContent = (current + 1 < QUESTIONS.length) ? "다음 문제 ▶" : "결과 보기 🎉";
+  nextBtn.style.display = "block";
+}
+
+nextBtn.onclick = () => {
+  current++;
+  if(current < QUESTIONS.length){
+    renderQuestion();
+  } else {
+    showResult();
+  }
+};
+
+function showResult(){
+  quizArea.style.display = "none";
+  progressWrap.style.display = "none";
+  resultArea.style.display = "block";
+
+  const total = QUESTIONS.length;
+  document.getElementById('resultScore').textContent = total + "문제 중 " + score + "문제 정답!";
+
+  const ratio = score / total;
+  let emoji, msg;
+  if(ratio === 1){ emoji="🌟"; msg="완벽해요! 지구 지킴이 최고!"; }
+  else if(ratio >= 0.6){ emoji="🎉"; msg="잘했어요! 지구가 고마워해요."; }
+  else { emoji="🌱"; msg="괜찮아요! 다시 도전해 볼까요?"; }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultMsg').textContent = msg;
+  scoreBox.textContent = "점수 " + score;
+}
+
+document.getElementById('againBtn').onclick = () => {
+  current = 0; score = 0;
+  quizArea.style.display = "block";
+  progressWrap.style.display = "block";
+  resultArea.style.display = "none";
+  renderQuestion();
+};
+
+// 시작
+renderQuestion();
 </script>
 </body>
 </html>
