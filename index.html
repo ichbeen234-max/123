@@ -68,26 +68,29 @@
 
   .result {
     width: 100%;
-    max-width: 800px;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 16px;
+    max-width: 720px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
   }
-  .group-card {
+  .group-line {
     background: #ffffff;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
-    padding: 16px;
-  }
-  .group-card h2 {
+    padding: 16px 20px;
     font-size: 18px;
-    color: #2563eb;
-    margin-bottom: 12px;
-    border-bottom: 2px solid #eff2f7;
-    padding-bottom: 8px;
+    line-height: 1.5;
   }
-  .group-card ul { list-style: none; }
-  .group-card li { padding: 6px 0; font-size: 16px; }
+  .group-line .badge {
+    display: inline-block;
+    background: #2563eb;
+    color: #fff;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 2px 12px;
+    margin-right: 10px;
+  }
+  .group-line .members { font-weight: 500; }
   .empty { color: #9ca3af; text-align: center; padding: 40px; }
 </style>
 </head>
@@ -143,20 +146,21 @@
       [names[i], names[j]] = [names[j], names[i]];
     }
 
-    // 모둠에 순서대로 배분
+    // 한 명씩 돌아가며 배분 → 1명 차이 이내로 골고루
     const groups = Array.from({ length: count }, () => []);
     names.forEach((name, idx) => {
       groups[idx % count].push(name);
     });
 
-    // 화면에 표시
+    // 결과 표시: 1모둠: 이름, 이름
     result.innerHTML = "";
     groups.forEach((members, i) => {
-      const card = document.createElement("div");
-      card.className = "group-card";
-      const list = members.map(m => `<li>${m}</li>`).join("");
-      card.innerHTML = `<h2>${i + 1}모둠 (${members.length}명)</h2><ul>${list}</ul>`;
-      result.appendChild(card);
+      const line = document.createElement("div");
+      line.className = "group-line";
+      line.innerHTML =
+        `<span class="badge">${i + 1}모둠</span>` +
+        `<span class="members">${members.join(", ")}</span>`;
+      result.appendChild(line);
     });
   }
 </script>
