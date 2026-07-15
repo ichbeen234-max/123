@@ -32,7 +32,7 @@
   .settings label { display: block; font-weight: 600; margin-bottom: 8px; }
   textarea {
     width: 100%;
-    height: 120px;
+    height: 140px;
     padding: 12px;
     border: 1px solid #d1d5db;
     border-radius: 8px;
@@ -40,14 +40,16 @@
     resize: vertical;
   }
   .row { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+  .row label { margin: 0; }
   .row input {
     width: 90px;
     padding: 10px;
     border: 1px solid #d1d5db;
     border-radius: 8px;
-    font-size: 15px;
+    font-size: 16px;
     text-align: center;
   }
+  .hint { color: #9ca3af; font-size: 14px; }
 
   .draw-btn {
     background: #2563eb;
@@ -85,27 +87,29 @@
     padding-bottom: 8px;
   }
   .group-card ul { list-style: none; }
-  .group-card li {
-    padding: 6px 0;
-    font-size: 16px;
-  }
-  .empty {
-    color: #9ca3af;
-    text-align: center;
-    padding: 40px;
-  }
+  .group-card li { padding: 6px 0; font-size: 16px; }
+  .empty { color: #9ca3af; text-align: center; padding: 40px; }
 </style>
 </head>
 <body>
   <h1>모둠 뽑기</h1>
-  <p class="desc">이름을 입력하고 버튼을 누르면 무작위로 모둠을 나눠 줍니다.</p>
+  <p class="desc">이름을 확인하고 모둠 개수를 정한 뒤 버튼을 누르세요.</p>
 
   <div class="settings">
-    <label for="names">참가자 이름 (줄바꿈 또는 쉼표로 구분)</label>
-    <textarea id="names" placeholder="김철수&#10;이영희&#10;박민수&#10;..."></textarea>
+    <label for="names">학생 이름 (줄바꿈 또는 쉼표로 구분)</label>
+    <textarea id="names">김하늘
+이바다
+박소리
+최햇살
+정구름
+한별
+오다솜
+유나래</textarea>
+
     <div class="row">
-      <label for="groupCount" style="margin:0;">모둠 개수</label>
-      <input type="number" id="groupCount" value="4" min="1">
+      <label for="groupCount">몇 개 모둠으로 나눌까요?</label>
+      <input type="number" id="groupCount" value="2" min="1">
+      <span class="hint">개</span>
     </div>
   </div>
 
